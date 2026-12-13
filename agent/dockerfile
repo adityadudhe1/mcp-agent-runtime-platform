@@ -35,7 +35,11 @@ WORKDIR /app
 
 COPY requirements.txt .
 
-RUN pip install --no-cache-dir -r requirements.txt
+# Install uv package manager
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
+# Install Python dependencies using uv
+RUN uv pip install --system --no-cache -r requirements.txt
 
 
 # STEP 5: Copy application source code
