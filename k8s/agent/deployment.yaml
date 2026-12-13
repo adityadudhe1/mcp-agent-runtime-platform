@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sre-agent
+  namespace: mcp-agent-platform
+  labels:
+    app: sre-agent
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: sre-agent
+
+  template:
+    metadata:
+      labels:
+        app: sre-agent
+
+    spec:
+      containers:
+        - name: sre-agent
+          image: sre-agent:latest
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8000
+              name: http
+
+          env:
+            - name: MCP_SERVER_URL
+              value: "http://mcp-server.mcp-agent-platform.svc.cluster.local:8080/mcp"
+
+            - name: AZURE_OPENAI_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: agent-secrets
+                  key: azure-openai-endpoint
+
+            - name: AZURE_OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: agent-secrets
+                  key: azure-openai-api-key
+
+            - name: AZURE_OPENAI_DEPLOYMENT
+              valueFrom:
+                secretKeyRef:
+                  name: agent-secrets
+                  key: azure-openai-deployment
+
+            - name: LANGFUSE_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: agent-secrets
+                  key: langfuse-public-key
+
+            - name: LANGFUSE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: agent-secrets
+                  key: langfuse-secret-key
+
+            - name: LANGFUSE_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: agent-secrets
+                  key: langfuse-base-url
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
