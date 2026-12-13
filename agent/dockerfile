@@ -1,0 +1,65 @@
+# ============================================================
+# MCP SRE AGENT RUNTIME
+# ============================================================
+#
+# Purpose:
+# Build a lightweight Python container containing:
+# - FastAPI
+# - Microsoft Agent Framework
+# - MCP Client
+# - Azure OpenAI integration
+# - Langfuse observability
+#
+# Container runs inside our AKS SRE Agent Pod.
+# ============================================================
+
+
+# STEP 1: Use lightweight Python base image
+FROM python:3.12-slim
+
+
+# STEP 2: Set Python environment variables
+# Prevent Python from creating .pyc files.
+# Ensure logs appear immediately in kubectl logs.
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+
+# STEP 3: Set application working directory
+WORKDIR /app
+
+
+# STEP 4: Install Python dependencies
+# Copy requirements first to improve Docker build caching.
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+
+# STEP 5: Copy application source code
+# main.py: FastAPI endpoints
+# agent.py: Agent Framework, MCP Client, Azure OpenAI, Langfuse
+
+COPY main.py .
+COPY agent.py .
+
+
+# STEP 6: Run container as non-root user
+# Recommended security practice for Kubernetes workloads.
+
+RUN useradd --create-home --uid 10001 appuser
+
+USER appuser
+
+
+# STEP 7: Document FastAPI listening port
+EXPOSE 8000
+
+
+# STEP 8: Start FastAPI application
+# FastAPI receives user requests on port 8000.
+# It invokes agent.py for troubleshooting.
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

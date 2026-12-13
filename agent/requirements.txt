@@ -1,0 +1,15 @@
+# FastAPI - Exposes /chat and /health endpoints
+fastapi>=0.115.0,<1.0.0
+
+# Uvicorn - Runs the FastAPI application
+uvicorn[standard]>=0.30.0,<1.0.0
+
+# Microsoft Agent Framework - Agent reasoning and orchestration
+# Includes Azure OpenAI integration and MCP client support
+agent-framework
+
+# Langfuse - Agent tracing and observability
+langfuse>=3.0.0,<4.0.0
+
+# OpenTelemetry - Foundation for detailed agent and tool tracing
+opentelemetry-sdk>=1.30.0,<2.0.0
