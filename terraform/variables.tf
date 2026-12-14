@@ -10,12 +10,12 @@ variable "resource_group_name" {
 
 variable "vnet_name" {
   type    = string
-  default = "vnet-langfuse"
+  default = "vnet-agent"
 }
 
 variable "subnet_name" {
   type    = string
-  default = "snet-langfuse"
+  default = "snet-agent"
 }
 
 variable "vnet_address_space" {
