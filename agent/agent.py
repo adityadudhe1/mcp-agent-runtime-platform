@@ -186,11 +186,14 @@ def create_llm_client():
             f"Missing Azure OpenAI configuration: {', '.join(missing)}"
         )
 
+    # Connect to Azure OpenAI using the v1 API.
+    # The v1 endpoint does not require a dated API version.
+    # We already verified this endpoint using the OpenAI SDK.
+
     client = OpenAIChatClient(
         model=AZURE_OPENAI_DEPLOYMENT,
-        azure_endpoint=AZURE_OPENAI_ENDPOINT,
         api_key=AZURE_OPENAI_API_KEY,
-        api_version=AZURE_OPENAI_API_VERSION,
+        base_url=AZURE_OPENAI_ENDPOINT.rstrip("/") + "/openai/v1/",
     )
 
     logger.info("Azure OpenAI client initialized")
