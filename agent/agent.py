@@ -48,8 +48,7 @@ import os
 import logging
 
 from agent_framework import MCPStreamableHTTPTool
-from agent_framework.azure import AzureOpenAIChatClient
-
+from agent_framework.openai import OpenAIChatClient
 from langfuse import get_client, propagate_attributes
 
 
@@ -187,10 +186,10 @@ def create_llm_client():
             f"Missing Azure OpenAI configuration: {', '.join(missing)}"
         )
 
-    client = AzureOpenAIChatClient(
-        endpoint=AZURE_OPENAI_ENDPOINT,
+    client = OpenAIChatClient(
+        model=AZURE_OPENAI_DEPLOYMENT,
+        azure_endpoint=AZURE_OPENAI_ENDPOINT,
         api_key=AZURE_OPENAI_API_KEY,
-        deployment_name=AZURE_OPENAI_DEPLOYMENT,
         api_version=AZURE_OPENAI_API_VERSION,
     )
 
