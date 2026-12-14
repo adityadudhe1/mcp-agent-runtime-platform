@@ -19,3 +19,5 @@ mcp
 
 # Required by Agent Framework for MCP subscription recovery
 tenacity
+
+streamlit
