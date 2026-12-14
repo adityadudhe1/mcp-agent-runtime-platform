@@ -332,24 +332,18 @@ async def troubleshoot(
                         # Agent Framework executes tool calls
                         # through the MCP Client.
 
+                        # Enable detailed MCP tool errors temporarily for debugging.
                         llm_client = create_llm_client()
-# ============================================================
-# DEBUG: ENABLE DETAILED MCP TOOL EXECUTION ERRORS
-# ============================================================
-#
-# Agent Framework normally hides detailed tool exceptions.
-# Enable them temporarily to diagnose pods_get and pods_log.
-#
-# Disable this after troubleshooting because exception
-# details may contain sensitive internal information.
-
+                        
                         if llm_client.function_invocation_configuration is not None:
-                        llm_client.function_invocation_configuration.include_detailed_errors = True
+                            llm_client.function_invocation_configuration.include_detailed_errors = True
+                        
+                        # Initialize SRE Agent
                         agent = Agent(
                             client=llm_client,
                             name="kubernetes-sre-agent",
                             instructions=AGENT_INSTRUCTIONS,
-                            tools=mcp_tool,
+                            tools=mcp_tool
                         )
 
                         logger.info("SRE Agent initialized")
