@@ -333,12 +333,13 @@ async def troubleshoot(
                         # through the MCP Client.
 
                         llm_client = create_llm_client()
- 
+
                         agent = Agent(
                             client=llm_client,
                             name="kubernetes-sre-agent",
                             instructions=AGENT_INSTRUCTIONS,
-                            tools=mcp_tool
+                            tools=mcp_tool,
+                            include_detailed_errors=True
                         )
 
                         logger.info("SRE Agent initialized")
