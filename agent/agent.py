@@ -336,8 +336,7 @@ async def troubleshoot(
                         llm_client = create_llm_client()
                         
                         if llm_client.function_invocation_configuration is not None:
-                            llm_client.function_invocation_configuration.include_detailed_errors = True
-                        
+                            llm_client.function_invocation_configuration["include_detailed_errors"] = True
                         # Initialize SRE Agent
                         agent = Agent(
                             client=llm_client,
