@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: sre-agent
-          image: ghcr.io/adityadudhe1/mcp-agent-runtime-platform/sre-agent:0a06e98e56184993d8ece25a57f43fb5ab9ab7da
+          image: ghcr.io/adityadudhe1/mcp-agent-runtime-platform/sre-agent:6a42ff86c484d88bafb9c7caad093d6e8b51266e
           imagePullPolicy: IfNotPresent
 
           ports:
