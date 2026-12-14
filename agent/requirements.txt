@@ -12,3 +12,7 @@ agent-framework-azure-ai
 
 # Langfuse - Agent observability
 langfuse>=3.0.0,<4.0.0
+
+# MCP Python SDK - Connects Agent Pod to Kubernetes MCP Server
+# Supports MCP initialization, tool discovery and tool execution
+mcp
