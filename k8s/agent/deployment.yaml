@@ -32,6 +32,12 @@ spec:
             - name: MCP_SERVER_URL
               value: "http://mcp-server.mcp-agent-platform.svc.cluster.local:8080/mcp"
 
+            - name: ENABLE_INSTRUMENTATION
+              value: "true"
+      
+            - name: ENABLE_SENSITIVE_DATA
+              value: "true"
+    
             - name: AZURE_OPENAI_ENDPOINT
               valueFrom:
                 secretKeyRef:
