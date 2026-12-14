@@ -47,7 +47,7 @@ Important:
 import os
 import logging
 
-from agent_framework import MCPStreamableHTTPTool
+from agent_framework import Agent, MCPStreamableHTTPTool
 from agent_framework.openai import OpenAIChatClient
 from langfuse import get_client, propagate_attributes
 
@@ -330,8 +330,9 @@ async def troubleshoot(
                         # through the MCP Client.
 
                         llm_client = create_llm_client()
-
-                        agent = llm_client.create_agent(
+ 
+                        agent = Agent(
+                            client=llm_client,
                             name="kubernetes-sre-agent",
                             instructions=AGENT_INSTRUCTIONS,
                             tools=mcp_tool
