@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: streamlit-ui
+  namespace: mcp-agent-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: streamlit-ui
+  template:
+    metadata:
+      labels:
+        app: streamlit-ui
+    spec:
+      containers:
+        - name: streamlit
+          image: ghcr.io/adityadudhe1/mcp-agent-runtime-platform/sre-agent:073e2b848865ec72124467d700a4b5dafa93c535
+          command: ["streamlit", "run", "/app/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+          env:
+            - name: AGENT_URL
+              value: "http://sre-agent.mcp-agent-platform.svc.cluster.local:8000/chat"
+          ports:
+            - containerPort: 8501
+          volumeMounts:
+            - name: app-code
+              mountPath: /app
+      volumes:
+        - name: app-code
+          configMap:
+            name: streamlit-ui-code
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: streamlit-ui
+  namespace: mcp-agent-platform
+spec:
+  type: ClusterIP
+  selector:
+    app: streamlit-ui
+  ports:
+    - port: 8501
+      targetPort: 8501
