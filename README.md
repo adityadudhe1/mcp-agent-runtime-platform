@@ -1,111 +1,119 @@
 # MCP Agent Runtime Platform
 
-**AI-powered Kubernetes troubleshooting using MCP, Microsoft Agent Framework, Azure OpenAI, and Langfuse on AKS.**
+AI-powered Kubernetes troubleshooting using Model Context Protocol
+(MCP), Microsoft Agent Framework, Azure OpenAI, Langfuse, and
+Streamlit on Azure Kubernetes Service (AKS).
 
-## Objective
+## Overview
 
-Build a lightweight, user-request-driven SRE agent platform on Azure Kubernetes Service (AKS). The agent investigates Kubernetes issues through an MCP server, uses Azure OpenAI for reasoning, and returns evidence-based root cause analysis (RCA) and remediation recommendations.
+This project implements a user-request-driven SRE troubleshooting
+agent that investigates Kubernetes workload failures using MCP tools
+and generates evidence-based root cause analysis (RCA).
 
-This is a hands-on learning and portfolio project, not a production deployment.
+The platform was deployed and tested on a single-node AKS cluster.
+
+### Implemented Features
+
+- Kubernetes MCP Server deployed on AKS
+- Dynamic MCP tool discovery and execution
+- SRE Agent built using Microsoft Agent Framework
+- Azure OpenAI GPT-4.1-nano integration
+- FastAPI backend for agent requests
+- Streamlit browser-based chat interface
+- Langfuse tracing for LLM and MCP operations
+- Token usage, estimated cost, and latency monitoring
+- ImagePullBackOff root cause analysis
+- CrashLoopBackOff root cause analysis
+- GitHub Actions container builds
+- GitHub Container Registry image hosting
 
 ## Architecture
 
-```text
-User
-  |
-  v
-Streamlit Chat UI (port-forward, added last)
-  |
-  v
-FastAPI / SRE Agent Pod (AKS)
-  |-- Microsoft Agent Framework: reasoning and orchestration
-  |-- Azure OpenAI client --> Azure AI Foundry model endpoint
-  |-- MCP Client --> Kubernetes MCP Server Pod --> Kubernetes API
-  |-- Observability instrumentation --> Langfuse Cloud
-  |
-  v
-Evidence-based RCA and recommended remediation
+User → Streamlit → FastAPI → SRE Agent → Azure OpenAI
 
-Later: Prometheus metrics integrated as additional agent tools
-```
+The SRE Agent uses an internal MCP Client to communicate with
+the Kubernetes MCP Server.
 
-## Components
+MCP Client → MCP Server → Kubernetes API
 
-| Component | Role | Deployment |
-|---|---|---|
-| Kubernetes MCP Server | Exposes Kubernetes troubleshooting tools | AKS pod |
-| SRE Agent Runtime | Agent orchestration and MCP client | AKS pod |
-| FastAPI | HTTP endpoint for user requests | Inside agent pod |
-| Azure OpenAI | LLM inference and reasoning | Azure AI Foundry endpoint |
-| Langfuse | Agent, LLM, and tool-call observability | Langfuse Cloud |
-| Prometheus | Infrastructure metrics for RCA | Later phase |
-| Streamlit | Browser-based chat interface | AKS pod, final phase |
+The MCP Server retrieves Kubernetes information, including
+pod status, events, and container logs.
 
-**Kubernetes MCP server:** [containers/kubernetes-mcp-server](https://github.com/containers/kubernetes-mcp-server)
+The SRE Agent analyzes the evidence using Azure OpenAI and
+returns the probable root cause and recommended remediation.
 
-**Agent framework:** [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
+Langfuse captures agent execution traces, LLM generations,
+MCP tool calls, token consumption, estimated cost, and latency.
 
-The MCP client runs **inside the agent pod** and communicates with the MCP server over an internal Kubernetes Service. It is not a separate pod. No vLLM or self-hosted Langfuse is required.
+## Tested Scenarios
 
-## Request Flow
+### ImagePullBackOff
 
-1. A user submits a troubleshooting question through FastAPI, or later through Streamlit.
-2. The agent uses Azure OpenAI to select relevant troubleshooting tools.
-3. The MCP client invokes the Kubernetes MCP server over the cluster network.
-4. The MCP server reads permitted Kubernetes resources, such as pods, events, and logs.
-5. The agent combines the evidence and produces an RCA with recommended next steps.
-6. Agent-side instrumentation sends configured traces and metadata to Langfuse Cloud.
+Deployed an nginx container using an invalid image tag.
 
-**Example request:** "Why is the nginx deployment failing in namespace demo?"
+The agent successfully:
+- Detected ImagePullBackOff
+- Retrieved Kubernetes events
+- Identified the invalid image reference
+- Recommended correcting the image tag
 
-**Expected output:** Root cause hypothesis, supporting Kubernetes evidence, and a recommended fix. The agent must distinguish confirmed evidence from hypotheses.
+Result: PASSED
 
-## Langfuse Observability
+### CrashLoopBackOff
 
-Instrument the SRE agent pod to capture:
+Deployed a BusyBox container configured to exit with an error.
 
-- End-to-end troubleshooting traces
-- Azure OpenAI generations, latency, and available token usage
-- MCP tool invocations and duration
-- Session and user identifiers
-- Evaluation scores for RCA quality, when explicitly configured
+Application logs contained:
 
-Server-internal Kubernetes API operations are not automatically traced by agent-side instrumentation.
+ERROR: Application failed to connect to database
+ERROR: DATABASE_HOST is not configured
 
-## Security and Guardrails
+The agent successfully identified the configuration-related
+startup failure after debugging MCP log retrieval.
 
-- Start with **read-only Kubernetes RBAC** for the MCP server.
-- Keep the MCP server internal to AKS.
-- Store credentials in Kubernetes Secrets or an approved secret-management solution.
-- Do not expose credentials, sensitive logs, or unnecessary cluster data to the model or Langfuse.
-- Require explicit human approval and narrowly scoped permissions before enabling remediation actions.
-- Secure any externally accessible UI; initial UI access uses local port-forwarding.
+Result: PASSED
 
-## Implementation Roadmap
+## Observability
 
-- [ ] **Phase 1:** Create a resource group, VNet, subnet, and small single-node AKS cluster using Azure CLI.
-- [ ] **Phase 2:** Deploy the existing Kubernetes MCP server with restricted RBAC and an internal Service.
-- [ ] **Phase 3:** Build and deploy the Python SRE agent with Microsoft Agent Framework, FastAPI, and an MCP client.
-- [ ] **Phase 4:** Connect the agent to Azure OpenAI in Azure AI Foundry and validate Kubernetes troubleshooting.
-- [ ] **Phase 5:** Integrate Langfuse Cloud and validate LLM and MCP traces.
-- [ ] **Phase 6:** Add Prometheus metrics as an additional troubleshooting data source.
-- [ ] **Phase 7:** Implement human-approved remediation with controlled write permissions.
-- [ ] **Phase 8:** Deploy Streamlit as a chat UI and access it through `kubectl port-forward`.
+Langfuse Cloud provides:
 
-## Planned Test Scenarios
+- End-to-end agent traces
+- Azure OpenAI generation spans
+- MCP tool execution spans
+- Tool inputs and outputs
+- Token consumption
+- Estimated inference cost
+- Individual and total request latency
+- User and session tracking
 
-1. **ImagePullBackOff:** Diagnose an invalid or inaccessible container image.
-2. **CrashLoopBackOff:** Inspect container status, events, and logs.
-3. **Service connectivity issue:** Investigate selectors, endpoints, and related resources.
-4. **Resource pressure:** Correlate Kubernetes status and events with Prometheus metrics once integrated.
-5. **Human-approved remediation:** Propose a fix and execute only after explicit approval, once enabled.
+## Deployment
 
-## Scope
+Infrastructure was provisioned manually using Azure CLI.
 
-**Included:** MCP deployment and integration, agent runtime on AKS, user-driven troubleshooting, Azure OpenAI reasoning, Langfuse tracing, Prometheus-based investigation, human-approved remediation, and Streamlit chat.
+The SRE Agent container is built using GitHub Actions and
+published to GitHub Container Registry.
 
-**Not included:** Autonomous incident triggers, unattended remediation, custom MCP server development, vLLM hosting, or production-grade multi-node infrastructure.
+## Project Scope
 
-## Project Status
+Implemented:
+- User-triggered Kubernetes troubleshooting
+- MCP-based Kubernetes operations
+- AI-powered RCA
+- Langfuse observability
+- Streamlit chat interface
 
-**Planned / implementation pending.** Roadmap checkboxes will be updated as components are deployed and verified.
+Excluded:
+- Autonomous incident detection
+- Prometheus workload metrics integration
+- Automated remediation
+- Self-hosted LLM inference using vLLM
+
+## Project Outcome
+
+Successfully built and validated an AI-powered Kubernetes
+troubleshooting platform using MCP, Microsoft Agent Framework,
+Azure OpenAI, and Langfuse.
+
+The project demonstrates practical AI Platform Engineering
+capabilities involving Kubernetes, agent orchestration,
+tool integration, containerization, and observability.
