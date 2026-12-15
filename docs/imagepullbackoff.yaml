@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-broken
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-broken
+  template:
+    metadata:
+      labels:
+        app: nginx-broken
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:invalid-tag-for-testing
+          ports:
+            - containerPort: 80
